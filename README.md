@@ -39,28 +39,3 @@ docker compose -f docker/docker-compose.yml up -d --build
 4. Abre:
 
 `http://localhost:3000`
-
-## Parar servicios
-
-```bash
-docker compose -f docker/docker-compose.yml down
-```
-
-## Notas para colaboracion
-
-- No subir `node_modules` al repo (ya esta en `.gitignore`).
-- Dependencias se instalan desde `json/package.json`.
-- El contenedor web arranca con `npm --prefix json start`.
-
-## Compartir por GitHub
-
-Comandos basicos:
-
-```bash
-git init
-git add .
-git commit -m "Initial project setup"
-git branch -M main
-git remote add origin <URL_DEL_REPO>
-git push -u origin main
-```
