@@ -15,6 +15,11 @@
             .replace(/^-+|-+$/g, '');
     }
 
+    // Construye la ruta publica de una categoria para el listado de recetas.
+    function buildCategoryPath(categoryKey) {
+        return `/recetas/${encodeURIComponent(categoryKey)}`;
+    }
+
     // Crea un enlace de categoria dentro del dropdown del menu.
     function createCategoryLink(href, label, key) {
         const li = document.createElement('li');
@@ -32,13 +37,13 @@
     function renderCategoryMenu(menuNode, categories) {
         if (!menuNode) return;
         menuNode.innerHTML = '';
-        menuNode.appendChild(createCategoryLink('/#recetas', 'Todas', 'all'));
+        menuNode.appendChild(createCategoryLink('/', 'Todas', 'all'));
 
         categories.forEach((category) => {
             const key = toCategoryKey(category?.key || category?.name);
             const label = String(category?.name || '').trim();
             if (!key || !label) return;
-            const href = `/?categoria=${encodeURIComponent(key)}#recetas`;
+            const href = buildCategoryPath(key);
             menuNode.appendChild(createCategoryLink(href, label, key));
         });
     }

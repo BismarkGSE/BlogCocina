@@ -39,3 +39,17 @@ docker compose -f docker/docker-compose.yml up -d --build
 4. Abre:
 
 `http://localhost:3000`
+
+## Credenciales (desarrollo)
+
+- Panel admin:
+  - password: `123`
+
+- MongoDB:
+  - usuario root: `admin`
+  - password root: `123`
+
+- URI Mongo usada por el backend:
+  - `mongodb://admin:123@mongodb:27017/micocina?authSource=admin`
+
+> Estas credenciales son solo para entorno local/desarrollo.

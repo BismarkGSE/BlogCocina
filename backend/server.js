@@ -487,17 +487,19 @@ const DEFAULT_RECIPES = [
     }
 ];
 
-const slugifyText = (value) => {
-    const base = String(value || '')
+const toUrlKey = (value) => (
+    String(value || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+        .replace(/^-+|-+$/g, '')
+);
 
-    return base || 'receta';
-};
+const slugifyText = (value) => (
+    toUrlKey(value) || 'receta'
+);
 
 const normalizeCategoryName = (rawValue) => (
     String(rawValue || '')
@@ -546,6 +548,22 @@ const getRecipeIdsByCategoryKey = async (categoryKey) => {
     return recipeCategories
         .filter((recipe) => toCategoryKey(recipe?.category) === normalizedCategoryKey)
         .map((recipe) => recipe._id);
+};
+
+const isPublicCategoryKey = async (rawCategoryKey) => {
+    const normalizedCategoryKey = toUrlKey(rawCategoryKey);
+    if (!normalizedCategoryKey) return false;
+
+    const categories = await Category.find()
+        .select('name')
+        .lean();
+
+    if (categories.some((category) => toUrlKey(category?.name) === normalizedCategoryKey)) {
+        return true;
+    }
+
+    const recipeCategories = await Recipe.distinct('category');
+    return recipeCategories.some((categoryName) => toUrlKey(categoryName) === normalizedCategoryKey);
 };
 
 const normalizeInstructionItems = (instructions) => (
@@ -758,8 +776,8 @@ const generateUniqueSlug = async (title, excludedId = null) => {
 };
 
 const MONGO_URI =
-    process.env.MONGO_URI || 'mongodb://admin:selena313@localhost:27017/micocina?authSource=admin';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'selena313';
+    process.env.MONGO_URI || 'mongodb://admin:123@localhost:27017/micocina?authSource=admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '123';
 
 if (!process.env.ADMIN_PASSWORD) {
     console.warn('ADMIN_PASSWORD no definido. Se usa contrasena de desarrollo.');
@@ -829,18 +847,35 @@ app.get('/contacto', (req, res) => res.sendFile(path.join(ROOT_DIR, 'contacto.ht
 app.get('/politica-cookies', (req, res) => res.sendFile(path.join(ROOT_DIR, 'cookies', 'politica-cookies.html')));
 app.get('/cookies/politica-cookies', (req, res) => res.redirect('/politica-cookies'));
 app.get('/cookies/politica-cookies/', (req, res) => res.redirect('/politica-cookies'));
+app.get('/recetas/categoria/:categoryKey', (req, res) => {
+    const normalizedCategoryKey = toUrlKey(req.params.categoryKey);
+    if (!normalizedCategoryKey) {
+        return res.redirect(301, '/');
+    }
+    return res.redirect(301, `/recetas/${encodeURIComponent(normalizedCategoryKey)}`);
+});
 app.use('/css', express.static(path.join(ROOT_DIR, 'css'), PUBLIC_STATIC_OPTIONS));
 app.use('/scripts', express.static(path.join(ROOT_DIR, 'scripts'), PUBLIC_STATIC_OPTIONS));
 app.get('/cookies-consent.js', (req, res) => res.redirect(301, '/scripts/cookies-consent.js'));
 app.get('/style.css', (req, res) => res.redirect(301, '/css/style.css'));
 app.get('/site-categories.js', (req, res) => res.redirect(301, '/scripts/site-categories.js'));
 app.use('/img', express.static(path.join(ROOT_DIR, 'img'), PUBLIC_STATIC_OPTIONS));
-app.get('/recetas/:slug', (req, res, next) => {
-    const { slug } = req.params;
-    if (!slug || slug.includes('.')) {
+app.get('/recetas/:routeKey', async (req, res, next) => {
+    const routeKey = String(req.params.routeKey || '').trim();
+    if (!routeKey || routeKey.includes('.')) {
         return next();
     }
-    return res.sendFile(path.join(ROOT_DIR, 'recetas', 'detalle.html'));
+
+    try {
+        const isCategoryRoute = await isPublicCategoryKey(routeKey);
+        if (isCategoryRoute) {
+            return res.sendFile(path.join(ROOT_DIR, 'index.html'));
+        }
+        return res.sendFile(path.join(ROOT_DIR, 'recetas', 'detalle.html'));
+    } catch (error) {
+        console.error('Error resolviendo ruta publica de recetas:', error);
+        return next();
+    }
 });
 app.use('/recetas', express.static(path.join(ROOT_DIR, 'recetas'), {
     ...PUBLIC_STATIC_OPTIONS,

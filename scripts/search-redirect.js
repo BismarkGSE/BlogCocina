@@ -8,8 +8,8 @@ function setupSearchRedirect() {
     const submitSearch = () => {
         const query = searchInput.value.trim();
         const targetUrl = query
-            ? `/?q=${encodeURIComponent(query)}#recetas`
-            : '/#recetas';
+            ? `/?q=${encodeURIComponent(query)}`
+            : '/';
         window.location.href = targetUrl;
     };
 

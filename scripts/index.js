@@ -109,8 +109,8 @@ const FALLBACK_RECIPE_IMAGE = '/img/hero_risotto_1772246788594.png';
                 const li = document.createElement('li');
                 const link = document.createElement('a');
                 const href = key === 'all'
-                    ? '/#recetas'
-                    : `/?categoria=${encodeURIComponent(key)}#recetas`;
+                    ? '/'
+                    : buildCategoryListingPath(key);
 
                 link.href = href;
                 link.textContent = label;
@@ -128,7 +128,33 @@ const FALLBACK_RECIPE_IMAGE = '/img/hero_risotto_1772246788594.png';
                 : 'all';
         }
 
+        function buildCategoryListingPath(categoryFilterKey) {
+            const normalizedFilter = normalizeCategoryFilterKey(categoryFilterKey);
+            return normalizedFilter === 'all'
+                ? '/'
+                : `/recetas/${encodeURIComponent(normalizedFilter)}`;
+        }
+
+        function getCategoryFilterFromPath() {
+            const pathParts = String(window.location.pathname || '')
+                .split('/')
+                .filter(Boolean);
+            if (pathParts[0] !== 'recetas') return '';
+            if (pathParts.length === 2) {
+                return decodeURIComponent(pathParts[1] || '');
+            }
+            // Compatibilidad temporal con la ruta antigua /recetas/categoria/<clave>.
+            if (pathParts.length === 3 && pathParts[1] === 'categoria') {
+                return decodeURIComponent(pathParts[2] || '');
+            }
+            return '';
+        }
+
         function getCategoryFilterFromUrl() {
+            const pathFilter = getCategoryFilterFromPath();
+            if (pathFilter) {
+                return normalizeCategoryFilterKey(pathFilter);
+            }
             const params = new URLSearchParams(window.location.search);
             return normalizeCategoryFilterKey(params.get('categoria'));
         }
@@ -144,14 +170,10 @@ const FALLBACK_RECIPE_IMAGE = '/img/hero_risotto_1772246788594.png';
                 url.searchParams.delete('q');
             }
 
-            if (categoryFilter && categoryFilter !== 'all') {
-                url.searchParams.set('categoria', categoryFilter);
-            } else {
-                url.searchParams.delete('categoria');
-            }
-
-            const hash = url.hash || '';
-            window.history.replaceState({}, '', `${url.pathname}${url.search}${hash}`);
+            // URL limpia para categorias: /recetas/<categoria>.
+            url.pathname = buildCategoryListingPath(categoryFilter);
+            url.searchParams.delete('categoria');
+            window.history.replaceState({}, '', `${url.pathname}${url.search}`);
         }
 
         async function loadCategoryFiltersFromDatabase() {
@@ -438,8 +460,7 @@ const FALLBACK_RECIPE_IMAGE = '/img/hero_risotto_1772246788594.png';
                 allRecipes = Array.isArray(recipes) ? recipes : [];
                 ensureCategoryFiltersFromRecipes(allRecipes);
                 renderCategoryFilterMenu();
-                const params = new URLSearchParams(window.location.search);
-                currentCategoryFilter = normalizeCategoryFilterKey(params.get('categoria') || currentCategoryFilter);
+                currentCategoryFilter = getCategoryFilterFromUrl();
                 updateCategoryFilterActiveState();
                 const featuredRecipe = pickFeaturedRecipe(allRecipes);
                 updateFeaturedRecipe(featuredRecipe);
