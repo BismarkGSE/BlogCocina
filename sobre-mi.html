@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conoce a la persona detrás de las recetas.">
+    <title data-i18n="page-title-about">Sobre Mí | MiCocina</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo" data-i18n="nav-logo">MiCocina.</a>
+            <ul class="nav-links">
+                <li class="nav-dropdown">
+                    <a href="/#recetas" class="nav-dropdown-toggle">Categorías</a>
+                    <ul class="nav-dropdown-menu" data-site-categories-menu>
+                        <li><a href="/#recetas">Todas</a></li>
+                    </ul>
+                </li>
+                <li><a href="/sobre-mi" class="active" data-i18n="nav-about">Sobre mí</a></li>
+                <li><a href="/contacto" data-i18n="nav-contact">Contacto</a></li>
+            </ul>
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar receta..." data-i18n-placeholder="search-placeholder">
+                <button type="submit" aria-label="Buscar">🔍</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Pequeño -->
+    <header class="page-header">
+        <div class="container text-center">
+            <h1 data-i18n="about-title">Hola, soy Ridicks</h1>
+            <div class="header-line"></div>
+        </div>
+    </header>
+
+    <!-- Sobre Mí Content -->
+    <main class="container about-section">
+        <div class="about-grid">
+            <div class="about-image-wrapper">
+                <img src="img/about_me_placeholder_1772247648753.png" alt="Retrato en la cocina" class="about-img">
+            </div>
+            <div class="about-content">
+                <h2 data-i18n="about-subtitle">Mi Pasión por la Cocina</h2>
+                <p data-i18n="about-p1">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                    incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
+                    ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                <p data-i18n="about-p2">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+                    fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+                    deserunt mollit anim id est laborum.</p>
+
+                <h3 data-i18n="about-mission" style="margin-top: 2rem; margin-bottom: 1rem;">La Filosofía del Blog</h3>
+                <p data-i18n="about-p3">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium
+                    doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi
+                    architecto beatae vitae dicta sunt explicabo.</p>
+
+                <div style="margin-top: 2rem;">
+                    <a href="/contacto" class="btn btn-primary" data-i18n="btn-write-me">Escríbeme</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h2 data-i18n="footer-logo">MiCocina.</h2>
+            <p data-i18n="footer-text">Compartiendo el amor por la buena comida, un plato a la vez.</p>
+            <div class="social-links">
+                <a href="#">Instagram</a>
+                <a href="#">Pinterest</a>
+                <a href="#">Twitter</a>
+            </div>
+            <div class="legal-links">
+                <a href="/politica-cookies">Politica de cookies</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p data-i18n="footer-copyright">&copy; 2026 MiCocina. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="scripts/site-categories.js?v=20260311a" defer></script>
+    <script src="scripts/cookies-consent.js" defer></script>
+    <script src="scripts/search-redirect.js" defer></script>
+</body>
+
+</html>

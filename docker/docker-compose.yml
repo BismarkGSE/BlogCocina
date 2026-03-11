@@ -1,0 +1,33 @@
+# Orquestacion local de MongoDB + aplicacion web.
+services:
+  # Base de datos principal del proyecto.
+  mongodb:
+    image: mongo:8.0
+    container_name: micocina
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-selena313}
+    restart: unless-stopped
+
+  # Servidor Node/Express del blog.
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: micocina_web
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=${MONGO_URI:-mongodb://admin:selena313@mongodb:27017/micocina?authSource=admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-selena313}
+      - COOKIE_SECRET=${COOKIE_SECRET:-dev_cookie_secret_change_me}
+      - NODE_ENV=${NODE_ENV:-development}
+      - PORT=${PORT:-3000}
+    depends_on:
+      - mongodb
+    # Montaje en desarrollo para reflejar cambios del codigo sin rebuild completo.
+    volumes:
+      - ..:/usr/src/app
+      - /usr/src/app/json/node_modules

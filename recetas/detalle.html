@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Detalle de receta">
+    <title>Receta | MiCocina</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <!-- Barra de navegacion principal del sitio -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">MiCocina.</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li class="nav-dropdown">
+                    <a href="/#recetas" class="nav-dropdown-toggle">Categorias</a>
+                    <ul class="nav-dropdown-menu" data-site-categories-menu>
+                        <li><a href="/#recetas">Todas</a></li>
+                    </ul>
+                </li>
+                <li><a href="/sobre-mi">Sobre mi</a></li>
+                <li><a href="/contacto">Contacto</a></li>
+            </ul>
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar receta...">
+                <button type="submit" aria-label="Buscar">🔍</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabecera de la receta: imagen de fondo, categoria y metadatos -->
+    <header class="recipe-hero" id="recipe-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-tag" id="recipe-category">Receta</span>
+            <h1 id="recipe-title">Cargando receta...</h1>
+            <p class="recipe-meta-hero">
+                <span id="recipe-prep">Preparacion: -</span> |
+                <span id="recipe-cook">Coccion: -</span> |
+                <span id="recipe-difficulty">Media</span>
+            </p>
+        </div>
+    </header>
+
+    <!-- Contenido principal: descripcion, ingredientes e instrucciones -->
+    <main class="container recipe-body">
+        <div class="recipe-intro">
+            <div id="recipe-description" class="recipe-description-markdown">Cargando contenido...</div>
+            <p id="recipe-status" style="color: var(--text-light); margin-top: 1rem;"></p>
+        </div>
+
+        <div class="recipe-grid-layout">
+            <aside class="recipe-ingredients">
+                <h3>Ingredientes</h3>
+                <div id="ingredients-container"></div>
+            </aside>
+
+            <section class="recipe-instructions">
+                <h3>Instrucciones</h3>
+                <div id="instructions-container"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Pie de pagina comun del proyecto -->
+    <footer>
+        <div class="footer-content">
+            <h2>MiCocina.</h2>
+            <p>Compartiendo el amor por la buena comida, un plato a la vez.</p>
+            <div class="social-links">
+                <a href="#">Instagram</a>
+                <a href="#">Pinterest</a>
+                <a href="#">Twitter</a>
+            </div>
+            <div class="legal-links">
+                <a href="/politica-cookies">Politica de cookies</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MiCocina. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Script compartido: categorias dinamicas en el menu -->
+    <script src="../scripts/site-categories.js?v=20260311a" defer></script>
+    <!-- Script compartido: banner y logica de cookies -->
+    <script src="../scripts/cookies-consent.js" defer></script>
+
+    <script>
+        // Imagen por defecto cuando la receta no tiene foto.
+        const FALLBACK_IMAGE = '/img/hero_risotto_1772246788594.png';
+
+        // Obtiene el slug desde la URL (/recetas/:slug).
+        function getRecipeSlugFromPath() {
+            const parts = window.location.pathname.split('/').filter(Boolean);
+            if (parts.length < 2) return null;
+            return parts[1];
+        }
+
+        // Muestra mensajes de estado (error/carga) debajo de la descripcion.
+        function setStatus(message) {
+            const statusEl = document.getElementById('recipe-status');
+            statusEl.textContent = message || '';
+        }
+
+        // Escape basico para evitar inyeccion HTML en contenido dinamico.
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Valida y normaliza URLs usadas dentro de enlaces Markdown.
+        function sanitizeMarkdownLinkUrl(rawUrl) {
+            const candidate = String(rawUrl || '').trim();
+            if (!candidate) return '';
+
+            if (candidate.startsWith('/') || candidate.startsWith('#')) {
+                return candidate;
+            }
+
+            try {
+                const parsed = new URL(candidate, window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+                    return parsed.href;
+                }
+            } catch (error) {
+                return '';
+            }
+
+            return '';
+        }
+
+        // Convierte formato inline de Markdown a HTML seguro.
+        function applyInlineMarkdown(rawText) {
+            let html = escapeHtml(rawText);
+
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (fullMatch, label, url) => {
+                const safeUrl = sanitizeMarkdownLinkUrl(url);
+                if (!safeUrl) return escapeHtml(label);
+                const safeLabel = escapeHtml(label);
+                const target = safeUrl.startsWith('http') ? ' target="_blank" rel="noopener noreferrer nofollow"' : '';
+                return `<a href="${escapeHtml(safeUrl)}"${target}>${safeLabel}</a>`;
+            });
+
+            html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+            return html;
+        }
+
+        // Renderizador Markdown simplificado (parrafos, titulos, listas y citas).
+        function renderMarkdownToHtml(markdownText) {
+            const raw = String(markdownText || '').replace(/\r\n/g, '\n').trim();
+            if (!raw) return '<p>Sin descripcion</p>';
+
+            const lines = raw.split('\n');
+            const blocks = [];
+            let paragraphLines = [];
+            let listBuffer = null;
+
+            const flushParagraph = () => {
+                if (paragraphLines.length === 0) return;
+                const content = paragraphLines.map((line) => applyInlineMarkdown(line)).join('<br>');
+                blocks.push(`<p>${content}</p>`);
+                paragraphLines = [];
+            };
+
+            const flushList = () => {
+                if (!listBuffer || listBuffer.items.length === 0) return;
+                const tag = listBuffer.type === 'ol' ? 'ol' : 'ul';
+                const itemsHtml = listBuffer.items.map((item) => `<li>${applyInlineMarkdown(item)}</li>`).join('');
+                blocks.push(`<${tag}>${itemsHtml}</${tag}>`);
+                listBuffer = null;
+            };
+
+            lines.forEach((sourceLine) => {
+                const line = String(sourceLine || '').trim();
+
+                if (!line) {
+                    flushParagraph();
+                    flushList();
+                    return;
+                }
+
+                const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+                if (headingMatch) {
+                    flushParagraph();
+                    flushList();
+                    const level = Math.min(headingMatch[1].length + 1, 4);
+                    blocks.push(`<h${level}>${applyInlineMarkdown(headingMatch[2])}</h${level}>`);
+                    return;
+                }
+
+                const quoteMatch = line.match(/^>\s?(.*)$/);
+                if (quoteMatch) {
+                    flushParagraph();
+                    flushList();
+                    blocks.push(`<blockquote>${applyInlineMarkdown(quoteMatch[1])}</blockquote>`);
+                    return;
+                }
+
+                const unorderedMatch = line.match(/^[-*+]\s+(.+)$/);
+                if (unorderedMatch) {
+                    flushParagraph();
+                    if (!listBuffer || listBuffer.type !== 'ul') {
+                        flushList();
+                        listBuffer = { type: 'ul', items: [] };
+                    }
+                    listBuffer.items.push(unorderedMatch[1]);
+                    return;
+                }
+
+                const orderedMatch = line.match(/^\d+[.)]\s+(.+)$/);
+                if (orderedMatch) {
+                    flushParagraph();
+                    if (!listBuffer || listBuffer.type !== 'ol') {
+                        flushList();
+                        listBuffer = { type: 'ol', items: [] };
+                    }
+                    listBuffer.items.push(orderedMatch[1]);
+                    return;
+                }
+
+                flushList();
+                paragraphLines.push(line);
+            });
+
+            flushParagraph();
+            flushList();
+            return blocks.join('');
+        }
+
+        function fillIngredients(containerId, groups, emptyText) {
+            const containerEl = document.getElementById(containerId);
+            containerEl.innerHTML = '';
+
+            // Normaliza formatos antiguos para mantener compatibilidad.
+            const rawGroups = Array.isArray(groups) ? groups.filter(Boolean) : [];
+            const safeGroups = rawGroups.map((group) => {
+                if (!group) return null;
+
+                // Compatibilidad: ingredientes legacy como string
+                if (typeof group === 'string') {
+                    return { groupName: '', items: [group] };
+                }
+
+                if (Array.isArray(group)) {
+                    return { groupName: '', items: group };
+                }
+
+                const groupName = typeof group.groupName === 'string' ? group.groupName : '';
+                const items = Array.isArray(group.items) ? group.items : [];
+                return { groupName, items };
+            }).filter((group) => Array.isArray(group.items) && group.items.length > 0);
+
+            if (safeGroups.length === 0) {
+                containerEl.innerHTML = `<p>${emptyText}</p>`;
+                return;
+            }
+
+            safeGroups.forEach((group) => {
+                if (group.groupName) {
+                    const h4 = document.createElement('h4');
+                    h4.textContent = group.groupName;
+                    h4.style.marginTop = '1.2rem';
+                    h4.style.marginBottom = '0.5rem';
+                    h4.style.color = 'var(--primary)';
+                    h4.style.fontSize = '1.05rem';
+                    containerEl.appendChild(h4);
+                }
+
+                const ul = document.createElement('ul');
+                ul.style.listStyleType = 'disc';
+                ul.style.marginLeft = '1.5rem';
+                ul.style.marginBottom = '0.5rem';
+
+                const safeItems = Array.isArray(group.items) ? group.items.filter(Boolean) : [];
+                safeItems.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    ul.appendChild(li);
+                });
+                containerEl.appendChild(ul);
+            });
+        }
+
+        // Homologa grupos de pasos para poder pintarlos de forma uniforme.
+        function normalizeInstructionGroups(groups) {
+            if (!Array.isArray(groups)) return [];
+
+            return groups.map((group) => {
+                if (!group) return null;
+
+                // Compatibilidad defensiva con formatos legacy.
+                if (typeof group === 'string') {
+                    const value = group.trim();
+                    return value ? { groupName: '', steps: [value] } : null;
+                }
+
+                if (Array.isArray(group)) {
+                    const steps = group.map((step) => String(step || '').trim()).filter(Boolean);
+                    return steps.length > 0 ? { groupName: '', steps } : null;
+                }
+
+                const groupName = typeof group.groupName === 'string' ? group.groupName : '';
+                const rawSteps = Array.isArray(group.steps)
+                    ? group.steps
+                    : (Array.isArray(group.items) ? group.items : []);
+                const steps = rawSteps.map((step) => String(step || '').trim()).filter(Boolean);
+                return steps.length > 0 ? { groupName, steps } : null;
+            }).filter(Boolean);
+        }
+
+        // Crea cada paso como nodo independiente para reutilizar el render Markdown.
+        function createInstructionStepNode(stepText) {
+            const li = document.createElement('li');
+            li.className = 'instruction-step';
+            li.innerHTML = renderMarkdownToHtml(stepText, '<p></p>');
+            return li;
+        }
+
+        // Pinta instrucciones agrupadas o planas segun la estructura disponible.
+        function fillInstructions(containerId, instructionGroups, instructions, emptyText) {
+            const containerEl = document.getElementById(containerId);
+            containerEl.innerHTML = '';
+
+            const safeInstructionGroups = normalizeInstructionGroups(instructionGroups);
+            if (safeInstructionGroups.length > 0) {
+                safeInstructionGroups.forEach((group, idx) => {
+                    if (group.groupName || safeInstructionGroups.length > 1) {
+                        const h4 = document.createElement('h4');
+                        h4.textContent = group.groupName || 'General';
+                        h4.style.marginTop = idx === 0 ? '0' : '1.2rem';
+                        h4.style.marginBottom = '0.5rem';
+                        h4.style.color = 'var(--primary)';
+                        h4.style.fontSize = '1.05rem';
+                        containerEl.appendChild(h4);
+                    }
+
+                    const ol = document.createElement('ol');
+                    group.steps.forEach((step) => {
+                        ol.appendChild(createInstructionStepNode(step));
+                    });
+                    containerEl.appendChild(ol);
+                });
+                return;
+            }
+
+            const safeInstructions = Array.isArray(instructions)
+                ? instructions.map((step) => String(step || '').trim()).filter(Boolean)
+                : [];
+            if (safeInstructions.length === 0) {
+                containerEl.innerHTML = `<p>${emptyText}</p>`;
+                return;
+            }
+
+            const ol = document.createElement('ol');
+            safeInstructions.forEach((step) => {
+                ol.appendChild(createInstructionStepNode(step));
+            });
+            containerEl.appendChild(ol);
+        }
+
+        // Vuelca una receta completa en la UI del detalle.
+        function renderRecipe(recipe) {
+            document.title = `${recipe.title || 'Receta'} | MiCocina`;
+            document.getElementById('recipe-title').textContent = recipe.title || 'Receta sin titulo';
+            document.getElementById('recipe-category').textContent = recipe.category || 'Receta';
+            document.getElementById('recipe-description').innerHTML = renderMarkdownToHtml(recipe.description);
+            document.getElementById('recipe-prep').textContent = `Preparacion: ${recipe.prepTime || '-'}`;
+            document.getElementById('recipe-cook').textContent = `Coccion: ${recipe.cookTime || '-'}`;
+            document.getElementById('recipe-difficulty').textContent = recipe.difficulty || 'Media';
+
+            const hero = document.getElementById('recipe-hero');
+            hero.style.backgroundImage = `url('${recipe.imageUrl || FALLBACK_IMAGE}')`;
+
+            fillIngredients('ingredients-container', recipe.ingredients, 'Sin ingredientes');
+            fillInstructions('instructions-container', recipe.instructionGroups, recipe.instructions, 'Sin instrucciones');
+            setStatus('');
+        }
+
+        // Carga receta por slug desde la API y controla estados de error.
+        async function loadRecipe() {
+            const recipeSlug = getRecipeSlugFromPath();
+            if (!recipeSlug) {
+                setStatus('No se encontro el identificador de receta.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/recetas/slug/${encodeURIComponent(recipeSlug)}`, { cache: 'no-store' });
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        setStatus('La receta no existe o fue eliminada.');
+                        return;
+                    }
+                    throw new Error('No se pudo cargar la receta');
+                }
+
+                const recipe = await response.json();
+                renderRecipe(recipe);
+            } catch (error) {
+                console.error('Error cargando receta:', error);
+                setStatus('Error cargando la receta.');
+            }
+        }
+
+        // Normaliza texto para busquedas (sin acentos, minusculas).
+        function normalizeText(value) {
+            return String(value || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        // Convierte slug tecnico a formato legible para enlaces.
+        function toPrettySlug(slugValue) {
+            if (!slugValue) return '';
+            return String(slugValue)
+                .split('-')
+                .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+                .join('-');
+        }
+
+        // Construye un bloque de texto indexable para el buscador.
+        function buildRecipeSearchText(recipe) {
+            const fields = [
+                recipe?.title,
+                recipe?.description,
+                recipe?.category,
+                recipe?.difficulty,
+                recipe?.prepTime,
+                recipe?.cookTime
+            ];
+
+            if (Array.isArray(recipe?.ingredients)) {
+                recipe.ingredients.forEach((group) => {
+                    if (!group) return;
+                    if (typeof group.groupName === 'string' && group.groupName.trim()) {
+                        fields.push(group.groupName);
+                    }
+                    if (Array.isArray(group.items)) {
+                        fields.push(group.items.join(' '));
+                    }
+                });
+            }
+
+            if (Array.isArray(recipe?.instructionGroups)) {
+                recipe.instructionGroups.forEach((group) => {
+                    if (!group) return;
+                    if (typeof group.groupName === 'string' && group.groupName.trim()) {
+                        fields.push(group.groupName);
+                    }
+                    if (Array.isArray(group.steps)) {
+                        fields.push(group.steps.join(' '));
+                    }
+                });
+            }
+
+            return normalizeText(fields.filter(Boolean).join(' '));
+        }
+
+        // Devuelve la URL de detalle valida para una receta.
+        function buildRecipeDetailUrl(recipe) {
+            const prettySlug = recipe?.slug ? toPrettySlug(recipe.slug) : '';
+            return prettySlug ? `/recetas/${prettySlug}` : '/#recetas';
+        }
+
+        // Inicializa buscador superior con sugerencias y navegacion por teclado.
+        function setupSearchRedirect() {
+            const searchBar = document.querySelector('.search-bar');
+            const searchInput = searchBar?.querySelector('input');
+            const searchButton = searchBar?.querySelector('button');
+            if (!searchBar || !searchInput || !searchButton) return;
+
+            const suggestionsEl = document.createElement('div');
+            suggestionsEl.className = 'search-suggestions';
+            suggestionsEl.setAttribute('role', 'listbox');
+            suggestionsEl.setAttribute('aria-label', 'Sugerencias de recetas');
+            searchBar.appendChild(suggestionsEl);
+
+            let recipesCache = [];
+            let visibleSuggestions = [];
+            let highlightedIndex = -1;
+            let recipesLoaded = false;
+
+            // Cierra desplegable de sugerencias.
+            const hideSuggestions = () => {
+                suggestionsEl.classList.remove('is-open');
+                suggestionsEl.innerHTML = '';
+                visibleSuggestions = [];
+                highlightedIndex = -1;
+            };
+
+            // Abre desplegable solo si hay elementos para mostrar.
+            const openSuggestions = () => {
+                if (suggestionsEl.children.length === 0) return;
+                suggestionsEl.classList.add('is-open');
+            };
+
+            // Navega a una URL dentro del sitio.
+            const navigateTo = (targetUrl) => {
+                if (!targetUrl) return;
+                window.location.href = targetUrl;
+            };
+
+            // Busca en la pagina principal (con query string).
+            const submitSearch = () => {
+                const query = searchInput.value.trim();
+                const targetUrl = query
+                    ? `/?q=${encodeURIComponent(query)}#recetas`
+                    : '/#recetas';
+                navigateTo(targetUrl);
+            };
+
+            // Pinta sugerencias segun texto actual del input.
+            const renderSuggestions = (rawQuery) => {
+                const query = normalizeText(rawQuery);
+                suggestionsEl.innerHTML = '';
+                if (!recipesLoaded) {
+                    hideSuggestions();
+                    return;
+                }
+
+                const matches = query
+                    ? recipesCache.filter((recipe) => buildRecipeSearchText(recipe).includes(query)).slice(0, 8)
+                    : recipesCache.slice(0, 8);
+                visibleSuggestions = matches;
+
+                if (matches.length === 0) {
+                    const emptyState = document.createElement('div');
+                    emptyState.className = 'search-suggestions-empty';
+                    emptyState.textContent = 'No hay recetas que coincidan.';
+                    suggestionsEl.appendChild(emptyState);
+                    openSuggestions();
+                    highlightedIndex = -1;
+                    return;
+                }
+
+                if (highlightedIndex >= matches.length) {
+                    highlightedIndex = matches.length - 1;
+                }
+
+                matches.forEach((recipe, idx) => {
+                    const optionButton = document.createElement('button');
+                    optionButton.type = 'button';
+                    optionButton.className = 'search-suggestion-item';
+                    optionButton.setAttribute('role', 'option');
+                    if (idx === highlightedIndex) {
+                        optionButton.classList.add('is-active');
+                    }
+
+                    const titleEl = document.createElement('span');
+                    titleEl.className = 'search-suggestion-title';
+                    titleEl.textContent = recipe?.title || 'Receta sin titulo';
+
+                    const metaEl = document.createElement('span');
+                    metaEl.className = 'search-suggestion-meta';
+                    const category = recipe?.category || 'Receta';
+                    const prep = recipe?.prepTime || '-';
+                    metaEl.textContent = `${category} | ${prep}`;
+
+                    optionButton.appendChild(titleEl);
+                    optionButton.appendChild(metaEl);
+
+                    optionButton.addEventListener('mousedown', (event) => {
+                        event.preventDefault();
+                        navigateTo(buildRecipeDetailUrl(recipe));
+                    });
+
+                    suggestionsEl.appendChild(optionButton);
+                });
+
+                openSuggestions();
+            };
+
+            // Precarga recetas para sugerencias del buscador.
+            const loadRecipesForSuggestions = async () => {
+                try {
+                    const response = await fetch('/api/recetas', { cache: 'no-store' });
+                    if (!response.ok) throw new Error('No se pudieron cargar recetas para sugerencias');
+                    const payload = await response.json();
+                    recipesCache = Array.isArray(payload) ? payload.filter(Boolean) : [];
+                } catch (error) {
+                    console.error('Error cargando sugerencias del buscador:', error);
+                    recipesCache = [];
+                } finally {
+                    recipesLoaded = true;
+                    const currentQuery = searchInput.value.trim();
+                    if (currentQuery) {
+                        renderSuggestions(currentQuery);
+                    }
+                }
+            };
+
+            searchButton.addEventListener('click', (event) => {
+                event.preventDefault();
+                submitSearch();
+            });
+
+            searchInput.addEventListener('input', () => {
+                highlightedIndex = -1;
+                renderSuggestions(searchInput.value);
+            });
+
+            searchInput.addEventListener('focus', () => {
+                renderSuggestions(searchInput.value);
+            });
+
+            searchInput.addEventListener('keydown', (event) => {
+                const hasSuggestions = visibleSuggestions.length > 0;
+                if (event.key === 'ArrowDown' && hasSuggestions) {
+                    event.preventDefault();
+                    highlightedIndex = (highlightedIndex + 1) % visibleSuggestions.length;
+                    renderSuggestions(searchInput.value);
+                    return;
+                }
+
+                if (event.key === 'ArrowUp' && hasSuggestions) {
+                    event.preventDefault();
+                    highlightedIndex = highlightedIndex <= 0
+                        ? visibleSuggestions.length - 1
+                        : highlightedIndex - 1;
+                    renderSuggestions(searchInput.value);
+                    return;
+                }
+
+                if (event.key === 'Escape') {
+                    hideSuggestions();
+                    return;
+                }
+
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    const hasTypedQuery = searchInput.value.trim().length > 0;
+                    if (hasSuggestions && (highlightedIndex >= 0 || hasTypedQuery)) {
+                        const targetRecipe = highlightedIndex >= 0
+                            ? visibleSuggestions[highlightedIndex]
+                            : visibleSuggestions[0];
+                        navigateTo(buildRecipeDetailUrl(targetRecipe));
+                        return;
+                    }
+                    submitSearch();
+                }
+            });
+
+            // Cierra sugerencias cuando se hace click fuera del buscador.
+            document.addEventListener('click', (event) => {
+                if (!searchBar.contains(event.target)) {
+                    hideSuggestions();
+                }
+            });
+
+            loadRecipesForSuggestions();
+        }
+
+        // Punto de entrada de la pagina.
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSearchRedirect();
+            loadRecipe();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Politica de cookies de MiCocina">
+    <title>Politica de Cookies | MiCocina</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <!-- Barra principal del sitio -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">MiCocina.</a>
+            <ul class="nav-links">
+                <li class="nav-dropdown">
+                    <a href="/#recetas" class="nav-dropdown-toggle">Categorias</a>
+                    <ul class="nav-dropdown-menu" data-site-categories-menu>
+                        <li><a href="/#recetas">Todas</a></li>
+                    </ul>
+                </li>
+                <li><a href="/sobre-mi">Sobre mi</a></li>
+                <li><a href="/contacto">Contacto</a></li>
+            </ul>
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar receta...">
+                <button type="submit" aria-label="Buscar">🔍</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabecera de la pagina legal -->
+    <header class="page-header">
+        <div class="container text-center">
+            <h1>Politica de Cookies</h1>
+            <div class="header-line"></div>
+        </div>
+    </header>
+
+    <!-- Contenido legal de la politica -->
+    <main class="container legal-page">
+        <article class="legal-card">
+            <p class="legal-updated"><strong>Ultima actualizacion:</strong> 10 de marzo de 2026.</p>
+
+            <h2>1. Que son las cookies</h2>
+            <p>Una cookie es un pequeno archivo de texto que se guarda en tu navegador cuando visitas una web. Sirve
+                para recordar informacion de tu visita, como una sesion iniciada.</p>
+
+            <h2>2. Que cookies usamos en MiCocina</h2>
+            <p>En este sitio solo utilizamos cookies tecnicas necesarias para el funcionamiento y la seguridad de la
+                web. No usamos cookies publicitarias ni de rastreo de terceros.</p>
+
+            <table class="cookie-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Finalidad</th>
+                        <th>Duracion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>cookie_tecnica_sesion</code></td>
+                        <td>Tecnica / necesaria</td>
+                        <td>Mantener funciones basicas de sesion y seguridad del sitio.</td>
+                        <td>Temporal de sesion o hasta 24 horas.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>3. Base legal</h2>
+            <p>Las cookies tecnicas necesarias se utilizan por interes legitimo y necesidad tecnica para prestar el
+                servicio web con seguridad.</p>
+
+            <h2>4. Gestion de cookies en el navegador</h2>
+            <p>Puedes bloquear o eliminar cookies desde la configuracion de tu navegador. Si bloqueas esta cookie
+                tecnica, es posible que algunas funciones no esten disponibles.</p>
+
+            <h2>5. Transferencias y terceros</h2>
+            <p>No compartimos estas cookies tecnicas con fines publicitarios y no realizamos perfiles de usuario con
+                ellas.
+            </p>
+
+            <h2>6. Cambios en esta politica</h2>
+            <p>Podemos actualizar esta Politica de Cookies cuando haya cambios tecnicos o legales. Publicaremos siempre
+                la fecha de ultima actualizacion en esta pagina.</p>
+
+            <h2>7. Contacto</h2>
+            <p>Si tienes dudas sobre esta Politica de Cookies, puedes escribirnos desde <a
+                    href="/contacto">/contacto</a>.</p>
+
+            <h2>8. Gestionar consentimiento</h2>
+            <p>Si quieres volver a ver el aviso de cookies para elegir de nuevo, pulsa este boton:</p>
+            <p><button type="button" class="cookie-consent-btn" id="reset-cookie-consent">Volver a elegir
+                    cookies</button></p>
+        </article>
+    </main>
+
+    <!-- Pie de pagina comun -->
+    <footer>
+        <div class="footer-content">
+            <h2>MiCocina.</h2>
+            <p>Compartiendo el amor por la buena comida, un plato a la vez.</p>
+            <div class="social-links">
+                <a href="#">Instagram</a>
+                <a href="#">Pinterest</a>
+                <a href="#">Twitter</a>
+            </div>
+            <div class="legal-links">
+                <a href="/politica-cookies" aria-current="page">Politica de cookies</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MiCocina. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Script compartido para categorias dinamicas -->
+    <script src="../scripts/site-categories.js?v=20260311a" defer></script>
+    <!-- Script compartido de consentimiento de cookies -->
+    <script src="../scripts/cookies-consent.js" defer></script>
+    <script src="../scripts/search-redirect.js" defer></script>
+
+    <script>
+        // Inicializacion de interacciones de la pagina legal.
+        document.addEventListener('DOMContentLoaded', () => {
+            const resetBtn = document.getElementById('reset-cookie-consent');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    // Reabre el banner para permitir elegir cookies de nuevo.
+                    if (window.micocinaCookies && typeof window.micocinaCookies.resetConsent === 'function') {
+                        window.micocinaCookies.resetConsent();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

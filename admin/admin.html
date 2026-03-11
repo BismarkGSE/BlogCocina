@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Panel de Control | MiCocina</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+
+<body>
+    <!-- Cabecera del panel con navegacion rapida -->
+    <header class="admin-header">
+        <a href="#" class="admin-logo">MiCocina <span style="color:var(--primary); font-weight:400; font-size:1.2rem;">Admin</span></a>
+
+        <div class="admin-nav">
+            <a href="#nueva-receta" class="active">Nueva Receta</a>
+            <a href="#mis-recetas">Mis Recetas (<span id="recipes-count">0</span>)</a>
+            <a href="/">Ver Blog</a>
+            <button id="btnLogout" class="btn-view-site"
+                style="color:#E74C3C; border-color:#E74C3C; cursor:pointer;">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <!-- Contenido principal del panel -->
+    <main class="admin-container">
+        <div class="page-title" id="nueva-receta">
+            <h2>Crear Nueva Receta</h2>
+        </div>
+
+        <!-- Formulario de creacion y edicion de recetas -->
+        <form id="formReceta">
+            <div class="admin-card">
+                <!-- Datos basicos de la receta -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Información Básica</h3>
+
+                    <div class="form-group">
+                        <label for="titulo">Título de la receta</label>
+                        <input type="text" id="titulo" class="form-control" placeholder="Ej: Pizza Margherita Casera" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <div class="markdown-editor" id="description-editor" data-view-mode="split">
+                            <div class="md-toolbar" role="toolbar" aria-label="Formato de descripción">
+                                <button type="button" class="md-btn" data-md-action="bold" title="Negrita (Ctrl+B)">
+                                    <strong>B</strong>
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="italic" title="Cursiva (Ctrl+I)">
+                                    <em>I</em>
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="h3" title="Título">
+                                    H3
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="ul" title="Lista con viñetas">
+                                    - Lista
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="ol" title="Lista numerada">
+                                    1. Lista
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="link" title="Enlace">
+                                    Enlace
+                                </button>
+                                <button type="button" class="md-btn" data-md-action="linebreak" title="Nuevo párrafo">
+                                    Salto
+                                </button>
+                            </div>
+                            <div class="md-view-switch" role="tablist" aria-label="Modo del editor">
+                                <button type="button" class="md-view-btn is-active" data-md-view="split">Dividido</button>
+                                <button type="button" class="md-view-btn" data-md-view="edit">Solo editor</button>
+                                <button type="button" class="md-view-btn" data-md-view="preview">Solo vista previa</button>
+                                <span id="description-stats" class="markdown-stats" aria-live="polite"></span>
+                            </div>
+                            <textarea id="descripcion" class="form-control"
+                                placeholder="Escribe unas líneas sobre este plato..." rows="6" required></textarea>
+                            <p class="markdown-help">
+                                Puedes usar Markdown: **negrita**, *cursiva*, listas, títulos y enlaces.
+                            </p>
+                            <p class="markdown-preview-label">Vista previa</p>
+                            <div id="descripcion-preview" class="markdown-preview" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select id="categoria" class="form-control">
+                                <option>Cenas</option>
+                                <option>Comidas</option>
+                                <option>Desayunos</option>
+                                <option>Postres</option>
+                                <option>Vegana</option>
+                            </select>
+                            <div class="category-manager">
+                                <div class="category-manager-controls">
+                                    <input type="text" id="new-category-name" class="form-control"
+                                        placeholder="Ej: Sopas frias">
+                                    <button type="button" id="btnAddCategory"
+                                        class="btn-add-item btn-category-add">+ Anadir</button>
+                                </div>
+                                <p class="category-manager-help">
+                                    Puedes crear, editar y eliminar categorias. Solo se pueden eliminar categorias sin recetas.
+                                </p>
+                                <div id="category-list" class="category-list" aria-live="polite"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="dificultad">Dificultad</label>
+                            <select id="dificultad" class="form-control">
+                                <option>Muy Fácil</option>
+                                <option>Fácil</option>
+                                <option>Media</option>
+                                <option>Difícil</option>
+                                <option>Chef Profesional</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tiempo-prep">Tiempo de preparación</label>
+                            <input type="text" id="tiempo-prep" class="form-control" placeholder="Ej: 20 min" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tiempo-coccion">Tiempo de cocción / reposo</label>
+                            <input type="text" id="tiempo-coccion" class="form-control" placeholder="Ej: 45 min">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carga de imagen destacada -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Foto del Plato</h3>
+                    <input type="file" id="imagen-receta" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                    <div class="upload-box">
+                        <span class="upload-icon">Foto</span>
+                        <h3>Haz clic para subir una imagen</h3>
+                        <p class="upload-text" id="upload-status">Formatos válidos: JPG, PNG, WEBP. Tamaño máximo 5MB.</p>
+                    </div>
+                </div>
+
+                <!-- Gestion de ingredientes -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Ingredientes</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+                        Organiza ingredientes por grupos (ej: Masa, Salsa, Cobertura).
+                    </p>
+
+                    <div class="bulk-ingredients-box">
+                        <label for="bulk-ingredients-input">Pegado rápido de ingredientes</label>
+                        <textarea id="bulk-ingredients-input" class="form-control" rows="7"
+                            placeholder="Ejemplo:
+Masa:
+- 500 g de harina
+- 10 g de sal
+
+Salsa:
+- 400 g de tomate triturado
+- 1 diente de ajo"></textarea>
+                        <div class="bulk-ingredients-actions">
+                            <button type="button" id="btnImportBulkIngredients" class="btn-add-item">Importar lista pegada</button>
+                            <button type="button" id="btnClearBulkIngredients" class="btn-view-site">Limpiar texto</button>
+                        </div>
+                        <p class="bulk-ingredients-help">
+                            Formato: una línea terminada en ":" crea un grupo. El resto de líneas se toma como ingredientes.
+                        </p>
+                    </div>
+
+                    <div id="lista-grupos-ingredientes"></div>
+                    <button type="button" id="btnAddIngredientGroup" class="btn-add-item">+ Añadir grupo de ingredientes</button>
+                </div>
+
+                <!-- Gestion de pasos -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Paso a Paso</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+                        Describe cómo preparar la receta y asigna cada paso a su grupo de ingredientes.
+                    </p>
+
+                    <div class="bulk-ingredients-box">
+                        <label for="bulk-steps-input">Pegado rápido de pasos</label>
+                        <textarea id="bulk-steps-input" class="form-control" rows="8"
+                            placeholder="Ejemplo:
+Masa:
+1. Mezcla harina, agua, sal y levadura.
+2. Amasa hasta obtener una masa lisa.
+
+Salsa:
+- Tritura tomate con ajo y aceite.
+- Corrige de sal y cocina 10 minutos."></textarea>
+                        <div class="bulk-ingredients-actions">
+                            <button type="button" id="btnImportBulkSteps" class="btn-add-item">Importar pasos pegados</button>
+                            <button type="button" id="btnClearBulkSteps" class="btn-view-site">Limpiar texto</button>
+                        </div>
+                        <p class="bulk-ingredients-help">
+                            Formato: una línea terminada en ":" crea un grupo de pasos. El resto de líneas se toma como pasos.
+                        </p>
+                    </div>
+
+                    <div id="lista-pasos"></div>
+                    <button type="button" id="btnAddPaso" class="btn-add-item">+ Añadir otro paso</button>
+                </div>
+
+                <button type="submit" class="btn-save" id="btnGuardar">Publicar Receta</button>
+                <button type="button" class="btn-view-site" id="btnCancelEdit"
+                    style="display:none; margin-top:1rem; width:100%;">Cancelar edición</button>
+            </div>
+        </form>
+
+        <!-- Listado de recetas guardadas -->
+        <section id="mis-recetas" class="admin-card">
+            <div class="recipes-header">
+                <h3 class="form-section-title">Mis Recetas</h3>
+                <button type="button" id="btnRefreshRecetas" class="btn-refresh">Actualizar</button>
+            </div>
+            <p id="recipes-empty" class="recipes-empty">Cargando recetas...</p>
+            <div id="recipes-grid" class="recipes-grid"></div>
+        </section>
+    </main>
+
+    <!-- Logica del panel -->
+    <script src="/admin/js/script.js?v=20260311a" defer></script>
+</body>
+
+</html>

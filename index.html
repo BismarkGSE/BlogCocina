@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blog de cocina personal con las mejores recetas caseras.">
+    <title data-i18n="page-title">Cocina con Pasión | Mi Blog de Recetas</title>
+
+    <!-- Google Fonts: Montserrat para títulos, Roboto para cuerpo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo" data-i18n="nav-logo">MiCocina.</a>
+            <ul class="nav-links">
+                <li class="nav-dropdown">
+                    <a href="/#recetas" class="nav-dropdown-toggle">Categorías</a>
+                    <ul class="nav-dropdown-menu" id="site-categories-menu" data-site-categories-menu>
+                        <li><a href="/#recetas" data-category-filter-link="all">Todas</a></li>
+                    </ul>
+                </li>
+                <li><a href="/sobre-mi" data-i18n="nav-about">Sobre mí</a></li>
+                <li><a href="/contacto" data-i18n="nav-contact">Contacto</a></li>
+            </ul>
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar receta..." data-i18n-placeholder="search-placeholder">
+                <button type="submit" aria-label="Buscar">🔍</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-tag" id="featured-tag" data-i18n="hero-tag">Receta Destacada</span>
+            <h1 id="featured-title" data-i18n="hero-title">Risotto de Setas Silvestres y Parmesano</h1>
+            <p id="featured-description" data-i18n="hero-desc">Descubre el secreto para un risotto perfectamente
+                cremoso, con el toque terroso de
+                las mejores setas de temporada.</p>
+            <a href="/recetas/Risotto-De-Setas-Silvestres-Y-Parmesano" id="featured-link" class="btn btn-primary"
+                data-i18n="btn-read-more">Leer receta completa</a>
+        </div>
+    </header>
+
+    <!-- Sección de recetas -->
+    <main class="container" id="recetas">
+        <div class="section-header">
+            <h2 data-i18n="section-recent">Recetas</h2>
+            <div class="header-line"></div>
+        </div>
+
+        <p id="recipes-status" style="margin-bottom: 1rem; color: var(--text-light);">Cargando recetas...</p>
+        <div class="recipe-grid" id="recipe-grid"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h2 data-i18n="footer-logo">MiCocina.</h2>
+            <p data-i18n="footer-text">Compartiendo el amor por la buena comida, un plato a la vez.</p>
+            <div class="social-links">
+                <a href="#">Instagram</a>
+                <a href="#">Pinterest</a>
+                <a href="#">Twitter</a>
+            </div>
+            <div class="legal-links">
+                <a href="/politica-cookies">Politica de cookies</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p data-i18n="footer-copyright">&copy; 2026 MiCocina. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="scripts/cookies-consent.js" defer></script>
+    <script src="scripts/index.js" defer></script>
+</body>
+
+</html>
